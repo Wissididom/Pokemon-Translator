@@ -68,6 +68,8 @@ Images are published to `ghcr.io/wissididom/pokemon-translator` on every push to
 docker compose up -d
 ```
 
+Each image is also tagged with the full hash of its commit. To go back to an earlier version, add that tag to the image name in `docker-compose.yml`, for example `ghcr.io/wissididom/pokemon-translator:<commit-hash>`.
+
 ## Development
 
 | Command             | Description                             |
