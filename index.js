@@ -106,7 +106,16 @@ function normalizeName(name) {
 bot.on(Events.ClientReady, () => {
   console.log(`Logged in as ${bot.user.tag}!`);
 });
+bot.on(Events.Error, (err) => console.error("Discord client error:", err));
 bot.on(Events.InteractionCreate, async (interaction) => {
+  try {
+    await handleInteraction(interaction);
+  } catch (err) {
+    console.error("Error handling interaction:", err);
+  }
+});
+
+async function handleInteraction(interaction) {
   if (interaction.isAutocomplete()) {
     await interaction.respond(
       getAutocompleteResponse(interaction.options.getFocused()),
@@ -126,7 +135,7 @@ bot.on(Events.InteractionCreate, async (interaction) => {
       });
     }
   }
-});
+}
 
 await getPokemonNames();
 bot.login(process.env.TOKEN);
