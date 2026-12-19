@@ -50,9 +50,11 @@ const messages = {
 };
 
 async function getPokemonNames() {
-  if (!pokemons || Date.now() - lastPokemons > 1000 * 60 * 60 * 24) {
+  if (
+    pokemons.length === 0 ||
+    Date.now() - lastPokemons > 1000 * 60 * 60 * 24
+  ) {
     // Older than a day
-    lastPokemons = Date.now();
     try {
       // https://github.com/veekun/pokedex/blob/master/pokedex/data/csv/language_names.csv
       // https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv
@@ -64,6 +66,7 @@ async function getPokemonNames() {
         .fieldDelimiter(",")
         .supportQuotedField(true)
         .csvStringToJson(await res.text());
+      lastPokemons = Date.now();
     } catch (err) {
       console.error(`Error fetching Pokemon names: ${err}`);
     }
@@ -129,4 +132,6 @@ bot.on(Events.InteractionCreate, async (interaction) => {
 });
 
 await getPokemonNames();
+// Only downloads if the names are missing or older than a day
+setInterval(getPokemonNames, 1000 * 60 * 10);
 bot.login(process.env.TOKEN);
