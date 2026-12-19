@@ -1,7 +1,8 @@
 FROM ghcr.io/pnpm/pnpm:latest
-RUN pnpm runtime set node lts
+RUN pnpm runtime set node lts -g
 WORKDIR /app
+COPY package.json pnpm-lock.yaml ./
 RUN pnpm ci --prod
 COPY . .
 # EXPOSE 1337
-CMD [ "pnpm", "start" ]
+CMD [ "node", "index.js" ]
