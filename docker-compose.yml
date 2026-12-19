@@ -1,5 +1,5 @@
 services:
-  timestamp-temperature-bot:
+  pokemon-translator:
     image: ghcr.io/wissididom/pokemon-translator
     restart: unless-stopped
     environment:
