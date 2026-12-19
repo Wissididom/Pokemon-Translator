@@ -1,6 +1,5 @@
 import "dotenv/config";
 import { REST, Routes, SlashCommandBuilder } from "discord.js";
-import { languages } from "./languages.js";
 
 const rest = new REST().setToken(process.env.TOKEN);
 
@@ -10,9 +9,9 @@ let commands = [
     .setNameLocalizations({
       de: "uebersetzen",
     })
-    .setDescription("Translates the name of a pokemon into another language")
+    .setDescription("Shows the name of a pokemon in all languages")
     .setDescriptionLocalizations({
-      de: "Übersetzt den Namen eines Pokemon in eine andere Sprache",
+      de: "Zeigt den Namen eines Pokemon in allen Sprachen",
     })
     .addStringOption((option) =>
       option
@@ -26,26 +25,6 @@ let commands = [
         })
         .setRequired(true)
         .setAutocomplete(true),
-    )
-    .addStringOption((option) =>
-      option
-        .setName("target")
-        .setNameLocalizations({
-          de: "ziel",
-        })
-        .setDescription("The language to translate to")
-        .setDescriptionLocalizations({
-          de: "Die Sprache in die übersetzt werden soll",
-        })
-        .setRequired(false)
-        .addChoices(
-          {
-            name: "All languages",
-            name_localizations: { de: "Alle Sprachen" },
-            value: "all",
-          },
-          ...languages.map(({ id, label }) => ({ name: label, value: id })),
-        ),
     )
     .addBooleanOption((option) =>
       option

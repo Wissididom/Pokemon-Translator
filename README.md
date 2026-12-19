@@ -1,6 +1,6 @@
 # Pokemon-Translator
 
-A Discord bot that translates Pokémon names between languages. Enter a name in any supported language and the bot replies with the name in the language you choose.
+A Discord bot that translates Pokémon names between languages. Enter a name in any supported language and the bot replies with its names in all of them.
 
 The names come from [PokeAPI](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv) and are downloaded when the bot starts and refreshed daily, so it needs internet access but no database.
 
@@ -8,19 +8,14 @@ The names come from [PokeAPI](https://github.com/PokeAPI/pokeapi/blob/master/dat
 
 The bot provides one slash command, `/translate` (shown as `/uebersetzen` in German Discord clients):
 
-| Option    | German name   | Required | Description                                                                                |
-| --------- | ------------- | -------- | ------------------------------------------------------------------------------------------ |
-| `pokemon` | `pokemon`     | yes      | The name to translate, in any language. Suggestions appear as you type.                    |
-| `target`  | `ziel`        | no       | The language to translate to, or all languages at once. Defaults to your Discord language. |
-| `public`  | `oeffentlich` | no       | Whether others can see the reply. Defaults to only you.                                    |
+| Option    | German name   | Required | Description                                                             |
+| --------- | ------------- | -------- | ----------------------------------------------------------------------- |
+| `pokemon` | `pokemon`     | yes      | The name to translate, in any language. Suggestions appear as you type. |
+| `public`  | `oeffentlich` | no       | Whether others can see the reply. Defaults to only you.                 |
 
-For example, `/translate pokemon:Bisasam target:Français` replies with:
+For example, `/translate pokemon:Bisasam` shows the Pokédex number, a picture and the names in Japanese, Rōmaji, Korean, Chinese (traditional and simplified), French, German, Spanish, Italian and English. The Latin American Spanish name is listed separately if it differs.
 
-> Le nom français de votre pokémon est **Bulbizarre**.
-
-The available target languages are Japanese, Rōmaji, Korean, Chinese (traditional and simplified), French, German, Spanish (Spain and Latin America), Italian and English.
-
-Without a `target`, the bot replies in English if your Discord language isn't available or the name is already in that language. Choosing all languages also shows the Pokédex number and a picture.
+The title uses the name in your Discord language if it is available, and the English name otherwise. Error messages are in German or English.
 
 The command works in servers and direct messages, and the bot can be installed to a server or to a user account.
 
@@ -83,6 +78,7 @@ Each image is also tagged with the full hash of its commit. To go back to an ear
 | File               | Purpose                                                       |
 | ------------------ | ------------------------------------------------------------- |
 | `index.js`         | The bot: loads the names and handles commands and suggestions |
+| `embed.js`         | Builds the reply with all names                               |
 | `languages.js`     | Lists the supported languages                                 |
 | `names.js`         | Looks up names and suggestions                                |
 | `setupCommands.js` | Registers the slash command with Discord                      |
