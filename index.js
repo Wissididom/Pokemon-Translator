@@ -1,11 +1,5 @@
 import "dotenv/config";
-import {
-  Client,
-  Events,
-  GatewayIntentBits,
-  MessageFlags,
-  Partials,
-} from "discord.js";
+import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
 import csv2json from "convert-csv-to-json";
 import {
   findTranslation,
@@ -15,13 +9,6 @@ import {
 
 const bot = new Client({
   intents: [GatewayIntentBits.Guilds],
-  partials: [
-    Partials.User,
-    Partials.Channel,
-    Partials.GuildMember,
-    Partials.Message,
-    Partials.Reaction,
-  ],
 });
 
 let lastPokemons = 0;
@@ -107,8 +94,8 @@ async function handleInteraction(interaction) {
       getAutocompleteResponse(pokemons, interaction.options.getFocused()),
     );
   }
-  if (interaction.isChatInputCommand() || interaction.isCommand()) {
-    if (["uebersetzen", "translate"].includes(interaction.commandName)) {
+  if (interaction.isChatInputCommand()) {
+    if (interaction.commandName === "translate") {
       await interaction.deferReply({
         flags: interaction.options.getBoolean("public")
           ? undefined
