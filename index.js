@@ -7,6 +7,11 @@ import {
   Partials,
 } from "discord.js";
 import csv2json from "convert-csv-to-json";
+import {
+  findTranslation,
+  getAutocompleteResponse,
+  normalizeName,
+} from "./names.js";
 
 const bot = new Client({
   intents: [GatewayIntentBits.Guilds],
@@ -79,34 +84,9 @@ async function getPokemonNames() {
 function getResponse(name, target = "9" /*English*/) {
   const lang = String(target);
   const baseMsg = messages.notFound[lang] || messages.notFound[9];
-  const match = pokemons.find(
-    (p) => p.name.toLowerCase() === name.toLowerCase(),
-  );
-  if (!match) return baseMsg;
-  const translation = pokemons.find(
-    (p) =>
-      p.pokemon_species_id === match.pokemon_species_id &&
-      p.local_language_id == lang,
-  );
+  const translation = findTranslation(pokemons, name, lang);
   if (!translation) return baseMsg;
   return (messages.found[lang] || messages.found[9])(translation.name);
-}
-
-function getAutocompleteResponse(entered) {
-  const lower = entered.toLowerCase();
-  const seen = new Set();
-  return pokemons
-    .filter((p) => p.name.toLowerCase().includes(lower))
-    .filter((p) => !seen.has(p.name) && seen.add(p.name))
-    .slice(0, 25)
-    .map((p) => ({ name: p.name, value: p.name }));
-}
-
-function normalizeName(name) {
-  return name
-    .replace(/\s+/g, " ")
-    .replace(/:female_sign:| ♀️|♀️/g, "♀")
-    .replace(/:male_sign:| ♂️|♂️/g, "♂");
 }
 
 bot.on(Events.ClientReady, () => {
@@ -124,7 +104,7 @@ bot.on(Events.InteractionCreate, async (interaction) => {
 async function handleInteraction(interaction) {
   if (interaction.isAutocomplete()) {
     await interaction.respond(
-      getAutocompleteResponse(interaction.options.getFocused()),
+      getAutocompleteResponse(pokemons, interaction.options.getFocused()),
     );
   }
   if (interaction.isChatInputCommand() || interaction.isCommand()) {
