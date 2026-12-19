@@ -9,9 +9,9 @@ let commands = [
     .setNameLocalizations({
       de: "uebersetzen",
     })
-    .setDescription("Translates the Name of a pokemon into english")
+    .setDescription("Translates the name of a pokemon into another language")
     .setDescriptionLocalizations({
-      de: "Übersetzt den Namen des Pokemon ins Englische",
+      de: "Übersetzt den Namen eines Pokemon in eine andere Sprache",
     })
     .addStringOption((option) =>
       option
@@ -51,7 +51,7 @@ let commands = [
             value: "3",
           },
           {
-            name: "中国人",
+            name: "繁體中文",
             value: "4",
           },
           {
@@ -75,8 +75,12 @@ let commands = [
             value: "9",
           },
           {
-            name: "čeština",
-            value: "10",
+            name: "简体中文",
+            value: "12",
+          },
+          {
+            name: "Español (Latinoamérica)",
+            value: "14",
           },
         ),
     )
