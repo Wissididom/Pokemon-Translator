@@ -50,6 +50,11 @@ jobs:
           cache-from: type=registry,ref=${{ env.IMAGE_NAME }}
           cache-to: type=inline
 
+      - name: Check that Node.js and the dependencies work in the image
+        run: |
+          docker run --rm "$REGISTRY/$IMAGE_NAME" node --check index.js
+          docker run --rm "$REGISTRY/$IMAGE_NAME" node --input-type=module -e 'await import("discord.js"); await import("convert-csv-to-json"); await import("dotenv");'
+
       - name: Push docker image
         if: github.event_name == 'push'
         uses: docker/build-push-action@v7.4.0
