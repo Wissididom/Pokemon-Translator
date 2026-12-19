@@ -2,6 +2,7 @@ services:
   pokemon-translator:
     image: ghcr.io/wissididom/pokemon-translator
     restart: unless-stopped
+    init: true
     environment:
       NODE_ENV: production
     env_file:
