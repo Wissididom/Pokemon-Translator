@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { REST, Routes, SlashCommandBuilder } from "discord.js";
+import { languages } from "./languages.js";
 
 const rest = new REST().setToken(process.env.TOKEN);
 
@@ -39,49 +40,11 @@ let commands = [
         .setRequired(false)
         .addChoices(
           {
-            name: "日本語",
-            value: "1",
+            name: "All languages",
+            name_localizations: { de: "Alle Sprachen" },
+            value: "all",
           },
-          {
-            name: "Rōmaji",
-            value: "2",
-          },
-          {
-            name: "한국어",
-            value: "3",
-          },
-          {
-            name: "繁體中文",
-            value: "4",
-          },
-          {
-            name: "Français",
-            value: "5",
-          },
-          {
-            name: "Deutsch",
-            value: "6",
-          },
-          {
-            name: "Español",
-            value: "7",
-          },
-          {
-            name: "italiano",
-            value: "8",
-          },
-          {
-            name: "English",
-            value: "9",
-          },
-          {
-            name: "简体中文",
-            value: "12",
-          },
-          {
-            name: "Español (Latinoamérica)",
-            value: "14",
-          },
+          ...languages.map(({ id, label }) => ({ name: label, value: id })),
         ),
     )
     .addBooleanOption((option) =>

@@ -19,6 +19,14 @@ export function findTranslation(pokemons, name, lang) {
   );
 }
 
+// Uses the preferred language, unless the name is already in that language
+export function getDefaultTarget(pokemons, name, preferred) {
+  const translation = findTranslation(pokemons, name, preferred);
+  return translation && searchKey(translation.name) === searchKey(name)
+    ? "9" // English
+    : preferred;
+}
+
 // Exact matches first, then names starting with the text, then the rest
 export function getAutocompleteResponse(pokemons, entered) {
   const key = searchKey(entered);
