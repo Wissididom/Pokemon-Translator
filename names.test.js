@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   findTranslation,
   getAutocompleteResponse,
+  getDefaultTarget,
   normalizeName,
 } from "./names.js";
 
@@ -78,4 +79,10 @@ test("suggests exact matches first, then names starting with the text", () => {
     getAutocompleteResponse(ordered, "mew").map((s) => s.name),
     ["Mew", "Mewtwo", "Dewmew"],
   );
+});
+
+test("defaults to the preferred language unless the name is already in it", () => {
+  assert.equal(getDefaultTarget(pokemons, "Bulbasaur", "6"), "6");
+  assert.equal(getDefaultTarget(pokemons, "bisasam", "6"), "9");
+  assert.equal(getDefaultTarget(pokemons, "Missingno", "6"), "6");
 });

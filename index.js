@@ -1,9 +1,11 @@
 import "dotenv/config";
 import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
 import csv2json from "convert-csv-to-json";
+import { languageForLocale, languages } from "./languages.js";
 import {
   findTranslation,
   getAutocompleteResponse,
+  getDefaultTarget,
   normalizeName,
 } from "./names.js";
 
@@ -91,6 +93,23 @@ function getResponse(name, target = "9" /*English*/) {
   return (messages.found[lang] || messages.found[9])(translation.name);
 }
 
+function getAllLanguagesEmbed(name, titleLanguage) {
+  const title = findTranslation(pokemons, name, titleLanguage);
+  if (!title) return undefined;
+  const id = title.pokemon_species_id;
+  return {
+    title: `#${id} ${title.name}`,
+    thumbnail: {
+      url: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`,
+    },
+    fields: languages.map((language) => ({
+      name: language.label,
+      value: findTranslation(pokemons, name, language.id)?.name ?? "–",
+      inline: true,
+    })),
+  };
+}
+
 bot.on(Events.ClientReady, () => {
   console.log(`Logged in as ${bot.user.tag}!`);
 });
@@ -117,9 +136,22 @@ async function handleInteraction(interaction) {
           : MessageFlags.Ephemeral,
       });
       const name = normalizeName(interaction.options.getString("pokemon"));
-      const target = interaction.options.getString("target") || "9";
+      const userLanguage = languageForLocale(interaction.locale);
+      const target = interaction.options.getString("target");
+      if (target === "all") {
+        const embed = getAllLanguagesEmbed(name, userLanguage);
+        await interaction.editReply(
+          embed
+            ? { embeds: [embed] }
+            : { content: getResponse(name, userLanguage) },
+        );
+        return;
+      }
       await interaction.editReply({
-        content: getResponse(name, target),
+        content: getResponse(
+          name,
+          target || getDefaultTarget(pokemons, name, userLanguage),
+        ),
       });
     }
   }
