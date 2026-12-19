@@ -1,7 +1,16 @@
+// Ignores case, accents, punctuation and spaces, so that "farfetch'd" finds
+// "Farfetch’d". Only strips Latin accents, because Japanese needs its marks.
+function searchKey(name) {
+  return normalizeName(name)
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f\ufe0f\p{P}\s]/gu, "")
+    .toLowerCase();
+}
+
 export function findTranslation(pokemons, name, lang) {
-  const match = pokemons.find(
-    (p) => p.name.toLowerCase() === name.toLowerCase(),
-  );
+  const key = searchKey(name);
+  if (!key) return undefined;
+  const match = pokemons.find((p) => searchKey(p.name) === key);
   if (!match) return undefined;
   return pokemons.find(
     (p) =>
@@ -10,14 +19,20 @@ export function findTranslation(pokemons, name, lang) {
   );
 }
 
+// Exact matches first, then names starting with the text, then the rest
 export function getAutocompleteResponse(pokemons, entered) {
-  const lower = entered.toLowerCase();
-  const seen = new Set();
-  return pokemons
-    .filter((p) => p.name.toLowerCase().includes(lower))
-    .filter((p) => !seen.has(p.name) && seen.add(p.name))
+  const key = searchKey(entered);
+  const ranked = [[], [], []];
+  for (const name of new Set(pokemons.map((p) => p.name))) {
+    const candidate = searchKey(name);
+    if (candidate === key) ranked[0].push(name);
+    else if (candidate.startsWith(key)) ranked[1].push(name);
+    else if (candidate.includes(key)) ranked[2].push(name);
+  }
+  return ranked
+    .flat()
     .slice(0, 25)
-    .map((p) => ({ name: p.name, value: p.name }));
+    .map((name) => ({ name, value: name }));
 }
 
 export function normalizeName(name) {
