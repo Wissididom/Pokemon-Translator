@@ -8,7 +8,7 @@ export const languages = [
   { id: "5", label: "Français" },
   { id: "6", label: "Deutsch" },
   { id: "7", label: "Español" },
-  { id: "14", label: "Español (Latinoamérica)" },
+  { id: "14", label: "Español (Latinoamérica)", hideIfSameAs: "7" },
   { id: "8", label: "Italiano" },
   { id: "9", label: "English" },
 ];

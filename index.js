@@ -1,13 +1,9 @@
 import "dotenv/config";
 import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
 import csv2json from "convert-csv-to-json";
-import { languageForLocale, languages } from "./languages.js";
-import {
-  findTranslation,
-  getAutocompleteResponse,
-  getDefaultTarget,
-  normalizeName,
-} from "./names.js";
+import { createEmbed } from "./embed.js";
+import { languageForLocale } from "./languages.js";
+import { getAutocompleteResponse } from "./names.js";
 
 const bot = new Client({
   intents: [GatewayIntentBits.Guilds],
@@ -17,45 +13,15 @@ let lastPokemons = 0;
 let pokemons = [];
 
 const messages = {
-  unavailable: {
-    1: "ポケモンのデータは現在利用できません。しばらくしてからもう一度お試しください。",
-    2: "Pokemon no deeta wa genzai riyou dekimasen. Shibaraku shite kara mou ichido otameshi kudasai.",
-    3: "현재 포켓몬 데이터를 사용할 수 없습니다. 나중에 다시 시도해 주세요.",
-    4: "目前無法取得寶可夢資料，請稍後再試。",
-    5: "Les données des Pokemon sont actuellement indisponibles. Réessaie plus tard.",
-    6: "Die Pokemon-Daten sind gerade nicht verfügbar. Bitte versuche es später erneut.",
-    7: "Los datos de los Pokemon no están disponibles en este momento. Inténtalo de nuevo más tarde.",
-    8: "I dati dei Pokemon non sono al momento disponibili. Riprova più tardi.",
-    12: "目前无法获取宝可梦数据，请稍后再试。",
-    14: "Los datos de los Pokemon no están disponibles en este momento. Inténtalo de nuevo más tarde.",
-    9: "The Pokemon data is currently unavailable. Please try again later.", // default
+  en: {
+    unavailable:
+      "The Pokemon data is currently unavailable. Please try again later.",
+    notFound: "Your Pokemon couldn't be found!",
   },
-  notFound: {
-    1: "あなたのポケモンは見つかりませんでした!",
-    2: "Anata no pokemon wa mitsukarimasendeshita!",
-    3: "당신의 포켓몬을 찾을 수 없습니다!",
-    4: "找不到你的寶可夢！",
-    5: "Ton Pokemon n'a pas pu être trouvé !",
-    6: "Dein Pokemon konnte nicht gefunden werden!",
-    7: "¡Tu Pokemon no ha podido ser encontrado!",
-    8: "Il tuo Pokemon non è stato trovato!",
-    12: "找不到你的宝可梦！",
-    14: "¡No se pudo encontrar tu Pokemon!",
-    9: "Your Pokemon couldn't be found!", // default
-  },
-  found: {
-    1: (name) => `あなたのポケモンの日本語名は **${name}** です。`,
-    2: (name) => `Anata no pokemon no nihongo-mei wa **${name}** desu.`,
-    3: (name) => `포켓몬의 한국 이름은 **${name}**입니다.`,
-    4: (name) => `你的寶可夢的繁體中文名稱是 **${name}** 。`,
-    5: (name) => `Le nom français de votre pokémon est **${name}**.`,
-    6: (name) => `Der deutsche Name deines Pokemons lautet **${name}**.`,
-    7: (name) => `El nombre en español de tu pokemon es **${name}**.`,
-    8: (name) => `Il nome italiano del tuo pokemon è **${name}**.`,
-    12: (name) => `你的宝可梦的简体中文名称是 **${name}** 。`,
-    14: (name) =>
-      `El nombre de tu pokemon en español latinoamericano es **${name}**.`,
-    9: (name) => `The english name of your pokemon is **${name}**.`,
+  de: {
+    unavailable:
+      "Die Pokemon-Daten sind gerade nicht verfügbar. Bitte versuche es später erneut.",
+    notFound: "Dein Pokemon konnte nicht gefunden werden!",
   },
 };
 
@@ -83,31 +49,11 @@ async function getPokemonNames() {
   }
 }
 
-function getResponse(name, target = "9" /*English*/) {
-  const lang = String(target);
-  if (pokemons.length === 0)
-    return messages.unavailable[lang] || messages.unavailable[9];
-  const baseMsg = messages.notFound[lang] || messages.notFound[9];
-  const translation = findTranslation(pokemons, name, lang);
-  if (!translation) return baseMsg;
-  return (messages.found[lang] || messages.found[9])(translation.name);
-}
-
-function getAllLanguagesEmbed(name, titleLanguage) {
-  const title = findTranslation(pokemons, name, titleLanguage);
-  if (!title) return undefined;
-  const id = title.pokemon_species_id;
-  return {
-    title: `#${id} ${title.name}`,
-    thumbnail: {
-      url: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`,
-    },
-    fields: languages.map((language) => ({
-      name: language.label,
-      value: findTranslation(pokemons, name, language.id)?.name ?? "–",
-      inline: true,
-    })),
-  };
+function getResponse(name, locale) {
+  const { unavailable, notFound } = messages[locale] ?? messages.en;
+  if (pokemons.length === 0) return { content: unavailable };
+  const embed = createEmbed(pokemons, name, languageForLocale(locale));
+  return embed ? { embeds: [embed] } : { content: notFound };
 }
 
 bot.on(Events.ClientReady, () => {
@@ -135,24 +81,8 @@ async function handleInteraction(interaction) {
           ? undefined
           : MessageFlags.Ephemeral,
       });
-      const name = normalizeName(interaction.options.getString("pokemon"));
-      const userLanguage = languageForLocale(interaction.locale);
-      const target = interaction.options.getString("target");
-      if (target === "all") {
-        const embed = getAllLanguagesEmbed(name, userLanguage);
-        await interaction.editReply(
-          embed
-            ? { embeds: [embed] }
-            : { content: getResponse(name, userLanguage) },
-        );
-        return;
-      }
-      await interaction.editReply({
-        content: getResponse(
-          name,
-          target || getDefaultTarget(pokemons, name, userLanguage),
-        ),
-      });
+      const name = interaction.options.getString("pokemon");
+      await interaction.editReply(getResponse(name, interaction.locale));
     }
   }
 }

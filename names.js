@@ -7,24 +7,18 @@ function searchKey(name) {
     .toLowerCase();
 }
 
-export function findTranslation(pokemons, name, lang) {
+// Returns the Pokédex number and the names by language ID
+export function findNames(pokemons, name) {
   const key = searchKey(name);
   if (!key) return undefined;
   const match = pokemons.find((p) => searchKey(p.name) === key);
   if (!match) return undefined;
-  return pokemons.find(
-    (p) =>
-      p.pokemon_species_id === match.pokemon_species_id &&
-      p.local_language_id == lang,
-  );
-}
-
-// Uses the preferred language, unless the name is already in that language
-export function getDefaultTarget(pokemons, name, preferred) {
-  const translation = findTranslation(pokemons, name, preferred);
-  return translation && searchKey(translation.name) === searchKey(name)
-    ? "9" // English
-    : preferred;
+  const id = match.pokemon_species_id;
+  const names = {};
+  for (const p of pokemons) {
+    if (p.pokemon_species_id === id) names[p.local_language_id] = p.name;
+  }
+  return { id, names };
 }
 
 // Exact matches first, then names starting with the text, then the rest
