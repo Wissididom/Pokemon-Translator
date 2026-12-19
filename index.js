@@ -15,6 +15,19 @@ let lastPokemons = 0;
 let pokemons = [];
 
 const messages = {
+  unavailable: {
+    1: "ポケモンのデータは現在利用できません。しばらくしてからもう一度お試しください。",
+    2: "Pokemon no deeta wa genzai riyou dekimasen. Shibaraku shite kara mou ichido otameshi kudasai.",
+    3: "현재 포켓몬 데이터를 사용할 수 없습니다. 나중에 다시 시도해 주세요.",
+    4: "目前無法取得寶可夢資料，請稍後再試。",
+    5: "Les données des Pokemon sont actuellement indisponibles. Réessaie plus tard.",
+    6: "Die Pokemon-Daten sind gerade nicht verfügbar. Bitte versuche es später erneut.",
+    7: "Los datos de los Pokemon no están disponibles en este momento. Inténtalo de nuevo más tarde.",
+    8: "I dati dei Pokemon non sono al momento disponibili. Riprova più tardi.",
+    12: "目前无法获取宝可梦数据，请稍后再试。",
+    14: "Los datos de los Pokemon no están disponibles en este momento. Inténtalo de nuevo más tarde.",
+    9: "The Pokemon data is currently unavailable. Please try again later.", // default
+  },
   notFound: {
     1: "あなたのポケモンは見つかりませんでした!",
     2: "Anata no pokemon wa mitsukarimasendeshita!",
@@ -70,6 +83,8 @@ async function getPokemonNames() {
 
 function getResponse(name, target = "9" /*English*/) {
   const lang = String(target);
+  if (pokemons.length === 0)
+    return messages.unavailable[lang] || messages.unavailable[9];
   const baseMsg = messages.notFound[lang] || messages.notFound[9];
   const translation = findTranslation(pokemons, name, lang);
   if (!translation) return baseMsg;
