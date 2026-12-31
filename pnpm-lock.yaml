@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       convert-csv-to-json:
-        specifier: ^4.107.0
-        version: 4.107.0
+        specifier: ^4.108.0
+        version: 4.108.0
       discord.js:
         specifier: ^14.29.0
         version: 14.29.0
@@ -74,8 +74,8 @@ packages:
     resolution: {integrity: sha512-Xfe6rpCTxSxfbswi/W/Pz7zp1WWSNn4A0eW4mLkQUewCrXXtMj31lCg+iQyTkh/CkusZSq9eDflu7tjEDXUY6g==}
     engines: {node: '>=v14.0.0', npm: '>=7.0.0'}
 
-  convert-csv-to-json@4.107.0:
-    resolution: {integrity: sha512-sdOqNMmfqkQiPwyDY5O5HYy30O3KLT6GQIH/wj8NgZeg4q7n2J5vgbDyz5SOpF+Y0FZM8Ryca3TDsNrrdeWxvA==}
+  convert-csv-to-json@4.108.0:
+    resolution: {integrity: sha512-xexk7W+snL8iOgLN2+bxrEvS/F7cEo3n7jNUgymwr1OSiw3FE5KrsI9IpKGXB55RRsqEvC4UJeFsr1KaFgGGgw==}
 
   discord-api-types@0.38.65:
     resolution: {integrity: sha512-v6R2dR7/PW0+lItDQJcgQA/40pxPXJ/ofLiqjEEYBK8SsrMxQA5Fis26G8H/2iDgpCzYYwJk1QOp45U2VM2ZYQ==}
@@ -201,7 +201,7 @@ snapshots:
 
   '@vladfrangu/async_event_emitter@2.4.7': {}
 
-  convert-csv-to-json@4.107.0: {}
+  convert-csv-to-json@4.108.0: {}
 
   discord-api-types@0.38.65: {}
 
